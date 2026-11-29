@@ -29,3 +29,10 @@ WORD_VECTORS = "glove-wiki-gigaword-100"
 # Logistic regression strength. Not tuned: the automatic labels are perfectly separable, so
 # cross-validation always prefers weaker regularization, i.e. a more overconfident copy of them.
 MODEL_C = 1.0
+
+
+
+# How much one expert judgement (a star, or a candidate passed over) counts compared with one
+# automatic label. Chosen in notebooks/05_starring.ipynb: higher weights learn faster but let a
+# mistaken star do more damage; 2 keeps most of the gain with a better worst case.
+FEEDBACK_WEIGHT = 2.0

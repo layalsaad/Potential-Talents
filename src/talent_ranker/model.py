@@ -34,12 +34,20 @@ def combine_features(*blocks: sparse.csr_matrix) -> sparse.csr_matrix:
 
 
 def train_fit_model(
-    features, labels: pd.Series, C: float = MODEL_C
+    features,
+    labels: pd.Series,
+    C: float = MODEL_C,
+    sample_weight: pd.Series | None = None,
 ) -> LogisticRegression:
-    """Train on the rows that have a label (1 or 0); unlabelled rows are ignored."""
+    """Train on the rows that have a label (1 or 0); unlabelled rows are ignored.
+
+    `sample_weight` says how much each row counts (1 = an ordinary automatic label).
+    """
     has_label = labels.notna().to_numpy()
+    weights = None if sample_weight is None else sample_weight[has_label].to_numpy()
     model = LogisticRegression(C=C, max_iter=1000)
-    return model.fit(features[has_label], labels[has_label].astype(int).to_numpy())
+    y = labels[has_label].astype(int).to_numpy()
+    return model.fit(features[has_label], y, sample_weight=weights)
 
 
 def predict_fit(model: LogisticRegression, features, index: pd.Index) -> pd.Series:
