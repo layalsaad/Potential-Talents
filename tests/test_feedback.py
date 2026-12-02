@@ -79,3 +79,16 @@ def test_learning_beats_a_fixed_ranking_for_a_different_taste(titles):
     fixed = simulate_expert(StarRanker(features, auto_labels), ideal, n_stars=1, learn=False)
     learned = simulate_expert(StarRanker(features, auto_labels), ideal, n_stars=1)
     assert learned.loc[1, "next ideal at"] < fixed.loc[1, "next ideal at"]
+
+
+
+def test_only_visible_profiles_can_be_starred_or_passed_over(titles):
+    features, _ = tfidf_features(titles)
+    auto_labels = pd.Series([1, 1, 1, pd.NA, pd.NA, 0, 0], index=titles.index, dtype="Int64")
+    visible = pd.Series(True, index=titles.index)
+    visible[["a", "f"]] = False  # removed from the recruiter's list
+    ranker = StarRanker(features, auto_labels, visible=visible)
+    with pytest.raises(ValueError, match="not on the recruiter's list"):
+        ranker.star("f")
+    ranker.star("d")
+    assert "a" not in ranker.passed_over

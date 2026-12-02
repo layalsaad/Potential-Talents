@@ -36,3 +36,7 @@ MODEL_C = 1.0
 # automatic label. Chosen in notebooks/05_starring.ipynb: higher weights learn faster but let a
 # mistaken star do more damage; 2 keeps most of the gain with a better worst case.
 FEEDBACK_WEIGHT = 2.0
+
+
+# Where the command-line tool writes its ranked list (ignored by git: it holds client data).
+OUTPUT_PATH = PROJECT_ROOT / "data" / "output" / "ranked_candidates.csv"

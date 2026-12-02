@@ -1,2 +1,2 @@
 def main() -> None:
-    print("Hello from talent-ranker!")
+    print("""Rank sourced candidates for a role, and re-rank them each time a recruiter stars one.""")

@@ -13,19 +13,23 @@ class StarRanker:
     read and passed over, so they count as "not ideal" (label 0). These expert judgements
     replace the automatic labels of those profiles and count `feedback_weight` times as much.
     With `learn_from_passed_over=False`, only the stars are used (to measure what they add).
+    `visible` marks the profiles shown to the recruiter (default: all); only those can be starred
+    or passed over.
     """
-
+    
     def __init__(
         self,
         features,
         auto_labels: pd.Series,
         feedback_weight: float = FEEDBACK_WEIGHT,
         learn_from_passed_over: bool = True,
+        visible: pd.Series | None = None,
     ):
         self.features = features
         self.auto_labels = auto_labels
         self.feedback_weight = feedback_weight
         self.learn_from_passed_over = learn_from_passed_over
+        self.visible = pd.Series(True, index=auto_labels.index) if visible is None else visible
         self.starred: list = []
         self.passed_over: set = set()
         self.fit = self._train()
@@ -38,8 +42,11 @@ class StarRanker:
         """Mark `profile` as ideal, learn from it, and re-rank."""
         if profile in self.starred:
             return
+        if not self.visible[profile]:
+            raise ValueError(f"profile {profile} is not on the recruiter's list")
+        rest = self.ranking().drop(self.starred).index
+        reading_list = rest[self.visible[rest].to_numpy()]  # what the expert is reading
         if self.learn_from_passed_over:
-            reading_list = self.ranking().drop(self.starred).index  # what the expert is reading
             self.passed_over |= set(reading_list[: reading_list.get_loc(profile)])
             self.passed_over.discard(profile)
         self.starred.append(profile)
